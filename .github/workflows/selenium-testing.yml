@@ -1,0 +1,35 @@
+name: Selenium Automation Testing
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "smart volt web/**"
+      - "test_suites/**"
+      - ".github/workflows/selenium-testing.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  selenium-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: browser-actions/setup-chrome@v1
+      - name: Install Selenium and report dependencies
+        run: python -m pip install -r test_suites/requirements-selenium.txt
+      - name: Run 300 Selenium cases
+        run: python -m test_suites.selenium.run
+      - name: Upload Selenium test workbook
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-testing-report
+          path: test-reports/selenium-testing.xlsx
+          if-no-files-found: warn
+          retention-days: 30

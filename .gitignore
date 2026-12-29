@@ -31,3 +31,7 @@ supabase-test.php
 # Temporary files
 *.log
 *.tmp
+
+# Python caches
+__pycache__/
+*.py[cod]

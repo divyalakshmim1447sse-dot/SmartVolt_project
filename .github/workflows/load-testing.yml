@@ -1,0 +1,34 @@
+name: Load Testing
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "smart volt web/**"
+      - "test_suites/**"
+      - ".github/workflows/load-testing.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  load-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install report dependency
+        run: python -m pip install -r test_suites/requirements-test.txt
+      - name: Run 300 loopback load cases
+        run: python -m test_suites.load.run
+      - name: Upload load test workbook
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: load-testing-report
+          path: test-reports/load-testing.xlsx
+          if-no-files-found: warn
+          retention-days: 30
