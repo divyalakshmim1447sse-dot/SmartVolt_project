@@ -1,3 +1,4 @@
+
 name: Appium Mobile Application Testing
 
 on:
@@ -15,23 +16,29 @@ jobs:
   appium-test:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
+
       - name: Install Appium and report dependencies
         run: |
           python -m pip install -r test_suites/requirements-appium.txt
           npm install --global appium
           appium driver install uiautomator2
+
       - name: Build and test on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -39,21 +46,41 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          emulator-boot-timeout: 900 
-          disable-animations: true
+
+          emulator-boot-timeout: 1200
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
           script: |
-                  cd "smart volt frontend"
-                  ./gradlew --no-daemon assembleDebug
-                  adb install -r "app/build/outputs/apk/debug/app-debug.apk"
-                  appium --address 127.0.0.1 --port 4723 > ../appium-server.log 2>&1 &
-                  for attempt in $(seq 1 30); do
-                    if curl --silent --fail http://127.0.0.1:4723/status > /dev/null; then break; fi
-                    sleep 2
-                  done
-                  curl --silent --fail http://127.0.0.1:4723/status
-                  cd ..
-                  python -m test_suites.appium.run
+            cd "smart volt forntend"
+            ./gradlew --no-daemon assembleDebug
+            adb install -r "app/build/outputs/apk/debug/app-debug.apk"
+            appium --address 127.0.0.1 --port 4723 > ../appium-server.log 2>&1 &
+            for attempt in $(seq 1 30); do
+              if curl --silent --fail http://127.0.0.1:4723/status > /dev/null; then break; fi
+              sleep 2
+            done
+            curl --silent --fail http://127.0.0.1:4723/status
+            cd ..
+            python -m test_suites.appium.run
+
+=======
+          emulator-boot-timeout: 1200
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            cd "smart volt forntend"
+            ./gradlew --no-daemon assembleDebug
+            adb install -r "app/build/outputs/apk/debug/app-debug.apk"
+            appium --address 127.0.0.1 --port 4723 > ../appium-server.log 2>&1 &
+            for attempt in $(seq 1 30); do
+              if curl --silent --fail http://127.0.0.1:4723/status > /dev/null; then break; fi
+              sleep 2
+            done
+            curl --silent --fail http://127.0.0.1:4723/status
+            cd ..
+            python -m test_suites.appium.run
+
+>>>>>>> 4bccc7f (Fix Android emulator boot timeout)
       - name: Upload Appium test workbook
         if: always()
         uses: actions/upload-artifact@v4
